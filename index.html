@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wanna Play Together?</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+body{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;color:#f8eaf4;
+  background:
+    radial-gradient(circle at 12% 12%,#c95b91 0 7%,transparent 27%),
+    radial-gradient(circle at 88% 82%,#8b6bc0 0 9%,transparent 30%),
+    linear-gradient(135deg,#9d3f70,#6f4a91 52%,#4d609a);
+}
+body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none}
+body:before{width:330px;height:330px;background:#e879b0;left:-110px;top:-90px;opacity:.38}
+body:after{width:380px;height:380px;background:#8d7be0;right:-130px;bottom:-130px;opacity:.35}
+.sparkles{
+ position:fixed;inset:0;pointer-events:none;opacity:.45;
+ background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#fff 1px,transparent 1px);
+ background-size:48px 48px,83px 83px;background-position:0 0,23px 31px
+}
+.card{
+ position:relative;z-index:2;width:min(94vw,520px);max-height:92vh;overflow:auto;
+ padding:30px 26px;border:1px solid #ffffff3d;border-radius:30px;
+ background:#251b38e8;box-shadow:0 25px 80px #14091e88;
+ text-align:center;backdrop-filter:blur(16px)
+}
+h1{font-size:30px;margin:7px 0 10px;color:#fff0f8}
+p{font-size:16px;line-height:1.5;color:#d9c7dc}
+.emoji{font-size:50px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.moodgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}
+button{
+ border:0;border-radius:15px;padding:13px 19px;font-size:16px;font-weight:700;
+ cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s
+}
+button:hover{transform:translateY(-3px)}
+.game,.choice{
+ background:#ffffff12;color:#f9eaf5;border:1px solid #f2c3db66;
+ min-width:135px;box-shadow:0 5px 15px #00000018
+}
+.game:hover,.choice:hover{background:#ffffff20}
+.moodgrid .choice{min-width:0;padding:12px 6px;font-size:15px}
+textarea,input{
+ width:100%;margin-top:8px;padding:13px;border:1px solid #e6b8d255;border-radius:13px;
+ background:#160f25aa;color:#fff;font:inherit;outline:none
+}
+textarea{height:110px;resize:vertical}
+label{display:block;text-align:left;margin:14px 0 0;color:#e6d1e3;font-weight:700}
+input:focus,textarea:focus{border-color:#ef86b7}
+.small{font-size:13px;color:#bca8c2}
+.buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.yes{background:linear-gradient(135deg,#e55c9c,#9c6cf1);color:#fff;box-shadow:0 10px 28px #c4548b44}
+.no{background:#3b304b;color:#f1e4ef}
+.hidden{display:none}
+.fade{animation:fade .3s ease}
+#movingNo{position:fixed;z-index:99}
+#decline{margin-top:12px;background:transparent;color:#cdb2ca;font-size:13px;padding:8px;text-decoration:underline}
+.status{font-size:14px;color:#c3a8c0;margin-top:16px}
+.feedback{
+ margin-top:18px;padding:17px 18px;border-radius:18px;
+ background:#ffffff0d;border:1px solid #f0b9d633;color:#f5dceb;
+ line-height:1.5
+}
+.progress{font-size:12px;color:#df83ad;font-weight:700;margin-top:18px}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:420px){.moodgrid{grid-template-columns:repeat(2,1fr)}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="sparkles"></div>
+
+<div class="card">
+
+<!-- V4-STYLE OPENING -->
+<section id="step1">
+ <div class="emoji">🎮</div>
+ <h1>Wanna play together?</h1>
+ <p>Pick yes if you're up for it!</p>
+ <div class="buttons">
+  <button class="yes" onclick="go(2)">Yes! 💗</button>
+  <button class="no" id="movingNo" onclick="teleportNo()">No 😭</button>
+ </div>
+ <button id="decline" onclick="finalNo()">No, seriously 😅</button>
+ <div class="progress">1 / 6</div>
+</section>
+
+<!-- MOOD -->
+<section id="step2" class="hidden">
+ <div class="emoji">💭</div>
+ <h1>How are you feeling?</h1>
+ <p>Pick the emoji that matches your mood.</p>
+ <div class="moodgrid">
+  <button class="choice" onclick="chooseMood('happy','🤣😂😊😁')">🤣</button>
+  <button class="choice" onclick="chooseMood('happy','😂')">😂</button>
+  <button class="choice" onclick="chooseMood('happy','😊')">😊</button>
+  <button class="choice" onclick="chooseMood('happy','😁')">😁</button>
+  <button class="choice" onclick="chooseMood('sad','🥲')">🥲</button>
+  <button class="choice" onclick="chooseMood('sad','😒')">😒</button>
+  <button class="choice" onclick="chooseMood('sad','😉')">😉</button>
+  <button class="choice" onclick="chooseMood('sad','😐')">😐</button>
+  <button class="choice" onclick="chooseMood('sad','😑')">😑</button>
+  <button class="choice" onclick="chooseMood('sad','😶')">😶</button>
+  <div style="grid-column:1/-1">
+   <button class="choice" style="width:100%" onclick="chooseMood('other','other')">Other 💭</button>
+  </div>
+ <div class="progress">2 / 6</div>
+</section>
+
+<!-- FEEDBACK + DAY -->
+<section id="step3" class="hidden">
+ <div class="emoji">🌸</div>
+ <h1 id="feedbackTitle">Aww!</h1>
+ <div class="feedback" id="feedbackText"></div>
+ <p style="margin-top:22px"><b>How was your day?</b></p>
+ <textarea id="day" maxlength="500" placeholder="Tell me about it..."></textarea>
+ <p class="small"><span id="count">0</span>/500</p>
+ <div class="buttons"><button class="yes" onclick="nextDay()">Next →</button></div>
+ <div class="progress">3 / 6</div>
+</section>
+
+<!-- GAME -->
+<section id="step4" class="hidden">
+ <div class="emoji">🕹️</div>
+ <h1>What should we play?</h1>
+ <p>Choose one, or write your own.</p>
+ <div class="grid">
+  <button class="game" onclick="chooseGame('Minecraft')">⛏️ Minecraft</button>
+  <button class="game" onclick="chooseGame('Valorant')">🎯 Valorant</button>
+  <button class="game" onclick="chooseGame('Roblox')">🧱 Roblox</button>
+  <button class="game" onclick="chooseCustomGame()">✏️ My own option</button>
+ </div>
+ <div class="progress">4 / 6</div>
+</section>
+
+<!-- TIME -->
+<section id="step5" class="hidden">
+ <div class="emoji">🕒</div>
+ <h1>When can you play?</h1>
+ <p>Choose the exact date and time you're free.</p>
+ <label>Date<input id="playDate" type="date"></label>
+ <label>Exact time<input id="playTime" type="time"></label>
+ <p class="small">Use your local time.</p>
+ <div class="buttons"><button class="yes" onclick="submitTime()">Send →</button></div>
+ <div class="progress">5 / 6</div>
+</section>
+
+<!-- END -->
+<section id="step6" class="hidden">
+ <div class="emoji">💌</div>
+ <h1>Got it! 💗</h1>
+ <p id="finalText"></p>
+ <p class="status" id="status">Sending your answers...</p>
+ <div class="progress">6 / 6</div>
+</section>
+
+</div>
+
+<script>
+const ENDPOINT_URL="https://script.google.com/macros/s/AKfycbxXChv9q3-VR80BXRRakF-kgdQohGTWGCphjl5D6ftjEBDjJpZ0Im3sPqN30201YkU/exec";
+
+let data={
+ wantsToPlay:true,game:"",playDate:"",playTime:"",
+ mood:"",day:"",reply:""
+};
+
+document.getElementById("day").addEventListener("input",function(){
+ document.getElementById("count").textContent=this.value.length;
+});
+
+function go(n){
+ document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+ const s=document.getElementById("step"+n);
+ s.classList.remove("hidden");
+ s.classList.add("fade");
+}
+
+function teleportNo(){
+ const b=document.getElementById("movingNo");
+ const margin=20;
+ const maxX=Math.max(margin,innerWidth-b.offsetWidth-margin);
+ const maxY=Math.max(margin,innerHeight-b.offsetHeight-margin);
+ b.style.left=(margin+Math.random()*(maxX-margin))+"px";
+ b.style.top=(margin+Math.random()*(maxY-margin))+"px";
+}
+
+function finalNo(){
+ data.wantsToPlay=false;
+ data.mood="";
+ data.game="";
+ data.reply="No";
+ data.submittedAt=new Date().toISOString();
+ document.getElementById("finalText").textContent="No worries! Thanks for answering honestly 💗";
+ go(6);
+ sendData();
+}
+
+/* Generalize the emoji groups:
+   happy = 🤣 😂 😊 😁
+   sad/not-great = 🥲 😒 😉 😐 😑 😶
+*/
+function chooseMood(type,emoji){
+ data.mood=emoji;
+
+ if(type==="happy"){
+   data.reply="That's nice to hear! 😊";
+ }else if(type==="sad"){
+   data.reply="Aww, I'm sorry to hear that 🥲 If you want, what happened?";
+ }else{
+   data.reply="Gotcha 😌 Thanks for telling me.";
+ }
+
+ document.getElementById("feedbackText").textContent=data.reply;
+ document.getElementById("feedbackTitle").textContent=
+   type==="happy" ? "That's nice! 💗" :
+   type==="sad" ? "Aww 🥲" : "Gotcha 💭";
+
+ go(3);
+}
+
+function nextDay(){
+ data.day=document.getElementById("day").value.trim();
+ go(4);
+}
+
+function chooseGame(game){
+ data.game=game;
+ go(5);
+}
+
+function chooseCustomGame(){
+ const game=prompt("What game do you want to play?");
+ if(game && game.trim()){
+  data.game=game.trim().slice(0,50);
+  go(5);
+ }
+}
+
+function submitTime(){
+ data.playDate=document.getElementById("playDate").value;
+ data.playTime=document.getElementById("playTime").value;
+
+ if(!data.playDate||!data.playTime){
+  alert("Please choose both the date and exact time 🙂");
+  return;
+ }
+
+ document.getElementById("finalText").textContent=
+  "Sounds good! I'll remember: "+data.game+" on "+data.playDate+" at "+data.playTime+" 💕";
+ go(6);
+ sendData();
+}
+
+function sendData(){
+ data.submittedAt=new Date().toISOString();
+ localStorage.setItem("lastPlayResponse",JSON.stringify(data));
+
+ const status=document.getElementById("status");
+
+ if(ENDPOINT_URL.includes("PASTE_YOUR_")){
+  status.textContent="Saved on this device. Connect your Web App URL to send it to your Sheet.";
+  return;
+ }
+
+ fetch(ENDPOINT_URL,{
+  method:"POST",
+  mode:"no-cors",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(data)
+ }).then(()=>{
+  status.textContent="Everything was sent! 💌";
+ }).catch(()=>{
+  status.textContent="Couldn't send the answers. Please try again.";
+ });
+}
+</script>
+</body>
+</html>
